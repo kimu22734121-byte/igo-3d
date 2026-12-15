@@ -1,7 +1,7 @@
 {
   "name": "igo-3d",
   "productName": "igo-3d",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "3Dの碁盤で遊ぶ囲碁・五目並べ（一人用 / CPU対戦）",
   "main": "electron/main.cjs",
   "private": true,
