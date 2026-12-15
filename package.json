@@ -1,0 +1,24 @@
+{
+  "name": "igo-3d",
+  "productName": "igo-3d",
+  "version": "1.0.0",
+  "description": "3Dの碁盤で遊ぶ囲碁・五目並べ（一人用 / CPU対戦）",
+  "main": "electron/main.cjs",
+  "private": true,
+  "license": "MIT",
+  "author": "igo-3d",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --serve",
+    "test": "node scripts/build.mjs && node test/rules.test.mjs",
+    "electron": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  },
+  "type": "module"
+}

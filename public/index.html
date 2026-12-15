@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14110d">
+<meta name="description" content="3Dの碁盤で遊べる囲碁・五目並べ。ブラウザでCPUと対局できます。">
+<title>igo-3d — 囲碁・五目並べ</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+
+  <!-- 対局画面 -->
+  <div id="hud" class="hidden">
+    <div class="plate" id="plate-top">
+      <span class="pstone" data-c="2"></span>
+      <span class="pname">CPU</span>
+      <span class="plbl">時間</span><span class="ptime">00:00:00</span>
+      <span class="plbl cap-l">揚浜</span><span class="pcap">0</span>
+      <span class="thinking hidden"><i></i>考慮中</span>
+    </div>
+    <div class="plate" id="plate-bottom">
+      <span class="pstone" data-c="1"></span>
+      <span class="pname">あなた</span>
+      <span class="plbl">時間</span><span class="ptime">00:00:00</span>
+      <span class="plbl cap-l">揚浜</span><span class="pcap">0</span>
+    </div>
+
+    <nav id="menu" aria-label="メニュー"></nav>
+
+    <section id="kifu">
+      <button class="kifu-tab" id="kifu-toggle" aria-label="棋譜の表示切替"><span>▼</span>棋譜</button>
+      <div class="kifu-body">
+        <ol id="kifu-list"></ol>
+        <div class="kifu-nav">
+          <button data-nav="first" aria-label="最初へ">⏮</button>
+          <button data-nav="prev" aria-label="1手戻る">◀</button>
+          <button data-nav="next" aria-label="1手進む">▶</button>
+          <button data-nav="last" aria-label="最新へ">⏭</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="review-banner" class="hidden">棋譜を再生中：<b></b>　<button id="review-exit">対局に戻る</button></div>
+    <div id="score-panel" class="hidden"></div>
+  </div>
+
+  <!-- タイトル画面 -->
+  <div id="title-screen" class="screen">
+    <div class="title-bg"></div>
+    <div class="title-inner">
+      <div class="title-sub">囲 碁 ・ 五 目 並 べ</div>
+      <h1 class="title-main"><span>igo</span><em>-</em><span>3d</span></h1>
+      <div class="seal">碁</div>
+      <p class="title-copy">静かな和室で、ひと局いかがですか。</p>
+      <div class="title-buttons">
+        <button class="btn-lacquer" id="btn-start">スタート</button>
+        <button class="btn-lacquer" id="btn-title-settings">設定</button>
+      </div>
+    </div>
+    <a id="btn-download" class="btn-download" href="https://github.com/kimu22734121-byte/igo-3d/releases/latest/download/igo-3d-Setup.exe" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zM11 4.3 21 3v8.5H11zM3 12.5h7v7L3 18.5zM11 12.5h10V21l-10-1.4z" fill="currentColor"/></svg>
+      Windows版をダウンロード
+    </a>
+    <div class="title-ver">v1.0.0</div>
+  </div>
+
+  <!-- 種目選択 -->
+  <div id="mode-screen" class="screen hidden">
+    <div class="title-bg dim"></div>
+    <div class="mode-inner">
+      <h2 class="mode-head">あそぶ種目をえらんでください</h2>
+      <div class="mode-cards">
+        <button class="mode-card" data-kind="go">
+          <div class="mc-art go-art"><i class="s b"></i><i class="s w"></i><i class="s b"></i><i class="s w"></i><i class="s b"></i></div>
+          <div class="mc-title">囲碁</div>
+          <div class="mc-desc">陣地の広さを競う。日本ルール（コミ・置き石あり）</div>
+        </button>
+        <button class="mode-card" data-kind="gomoku">
+          <div class="mc-art gomoku-art"><i class="s b"></i><i class="s b"></i><i class="s b"></i><i class="s b"></i><i class="s b"></i></div>
+          <div class="mc-title">五目並べ</div>
+          <div class="mc-desc">縦・横・斜めに5つ並べたら勝ち</div>
+        </button>
+      </div>
+      <form id="game-options" class="options hidden" onsubmit="return false"></form>
+      <div class="mode-buttons">
+        <button class="btn-lacquer small" id="btn-mode-back">戻る</button>
+        <button class="btn-lacquer small primary hidden" id="btn-mode-go">対局開始</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <div id="rotate-hint"><div style="font-size:42px">⟲</div><div>スマートフォンを横向きにしてお楽しみください</div></div>
+  <div id="loading"><div class="ld-stone"></div><div>読み込み中…</div></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
