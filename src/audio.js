@@ -77,31 +77,41 @@ export class AudioEngine {
     return buf;
   }
 
-  // 碁石を盤に打ちつける音
+  // 碁石を盤に打ちつける「カチッ」という音
+  //  低い胴鳴り（コン）は入れず、硬いもの同士が当たる高く短い響きだけで作る。
+  //  「カ」：当たった瞬間の鋭いノイズ ＋ 高い固有振動（数ミリ秒で消える）
+  //  「チッ」：ごく短い2回目の当たり（石が落ち着く音）
   _clickBuffer(v) {
     const ctx = this.ctx;
     const sr = ctx.sampleRate;
-    const len = Math.floor(sr * 0.25);
+    const len = Math.floor(sr * 0.07);
     const buf = ctx.createBuffer(1, len, sr);
     const d = buf.getChannelData(0);
-    const j = 1 + (v - 1.5) * 0.03;
+    const j = 1 + (v - 1.5) * 0.04;
     const modes = [
-      [2150 * j, 0.022, 0.9],
-      [3420 * j, 0.014, 0.55],
-      [5100 * j, 0.008, 0.35],
-      [1180 * j, 0.045, 0.4], // 盤の胴鳴り
-      [640 * j, 0.07, 0.22],
+      [3350 * j, 0.0075, 0.9],
+      [4900 * j, 0.0055, 0.7],
+      [6600 * j, 0.004, 0.45],
+      [2650 * j, 0.009, 0.3],
     ];
-    let lp = 0;
+    const second = 0.0045 + v * 0.0007; // 2回目の当たりまでの時間
+    let prev = 0;
     for (let i = 0; i < len; i++) {
       const t = i / sr;
       let s = 0;
-      for (const [f, dec, a] of modes) s += Math.sin(2 * Math.PI * f * t) * Math.exp(-t / dec) * a;
-      // 当たりの瞬間のノイズ
-      const n = (Math.random() * 2 - 1) * Math.exp(-t / 0.0018);
-      lp += (n - lp) * 0.5;
-      s += lp * 1.3;
-      d[i] = s * 0.5;
+      for (const [f, dec, a] of modes) {
+        s += Math.sin(2 * Math.PI * f * t) * Math.exp(-t / dec) * a;
+        if (t > second) s += Math.sin(2 * Math.PI * f * 1.02 * (t - second)) * Math.exp(-(t - second) / (dec * 0.7)) * a * 0.35;
+      }
+      // 当たりの瞬間の鋭いノイズ（高い成分だけ残す）
+      let n = (Math.random() * 2 - 1) * Math.exp(-t / 0.0009);
+      if (t > second) n += (Math.random() * 2 - 1) * Math.exp(-(t - second) / 0.0006) * 0.4;
+      const hp = n - prev;
+      prev = n;
+      s += hp * 0.9;
+      // 最後の数ミリ秒で滑らかに消す
+      const fade = Math.min(1, (len - i) / (sr * 0.004));
+      d[i] = s * 0.55 * fade;
     }
     return buf;
   }
@@ -336,7 +346,7 @@ export class AudioEngine {
     g.connect(this.seGain);
     // ほんの少しだけ部屋の響き
     const r = ctx.createGain();
-    r.gain.value = 0.06 * strength;
+    r.gain.value = 0.015 * strength; // 響きを足しすぎると「コン」に聞こえるので控えめに
     g.connect(r);
     r.connect(this.reverb);
     src.start();
