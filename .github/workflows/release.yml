@@ -1,0 +1,46 @@
+# Windows版（Electron）のインストーラーをビルドして GitHub Releases に置く。
+#  - v で始まるタグ（例: v1.0.0）を push すると実行
+#  - Actions タブから手動実行も可能（その場合は package.json の version でタグを作る）
+name: Windows版リリース
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: インストーラーをビルド
+        run: npx electron-builder --win --x64 --publish never
+      - name: タグ名を決める
+        id: tag
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          fi
+      - name: GitHub Releases に公開
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: igo-3d ${{ steps.tag.outputs.tag }}
+          make_latest: true
+          body: |
+            igo-3d（囲碁・五目並べ）Windows版です。
+            **igo-3d-Setup.exe** をダウンロードしてダブルクリックするとインストールできます。
+            インターネットに接続していなくても遊べます。
+          files: release/igo-3d-Setup.exe

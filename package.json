@@ -20,5 +20,51 @@
     "esbuild": "^0.28.2",
     "three": "^0.187.0"
   },
-  "type": "module"
+  "type": "module",
+  "homepage": "https://github.com/kimu22734121-byte/igo-3d",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kimu22734121-byte/igo-3d.git"
+  },
+  "build": {
+    "appId": "io.github.igo3d.app",
+    "productName": "igo-3d",
+    "copyright": "igo-3d",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "igo-3d",
+      "artifactName": "igo-3d-Setup.exe",
+      "language": "1041",
+      "installerLanguages": [
+        "ja_JP"
+      ],
+      "runAfterFinish": true
+    },
+    "publish": null
+  }
 }

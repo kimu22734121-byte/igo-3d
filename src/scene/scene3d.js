@@ -731,7 +731,7 @@ export class Scene3D {
     const { top } = this.geom;
     const target = new THREE.Vector3(0, top, 0);
     // お手本どおり、正面やや上からの見下ろし（仰角 約58°）
-    const elev = THREE.MathUtils.degToRad(56);
+    const elev = THREE.MathUtils.degToRad(this.compact ? 64 : 56);
     const dir = new THREE.Vector3(0, Math.sin(elev), Math.cos(elev));
     const R = this.reserve;
     const availW = Math.max(100, w - R.left - R.right), availH = Math.max(100, h - R.top - R.bottom);

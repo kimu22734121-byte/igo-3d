@@ -250,7 +250,18 @@ function bindBoardInput() {
   const cv = $('#gl');
   let down = null;
   cv.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse') {
+      // 指でなぞると薄い石がついてくる（離した後、同じ場所をもう一度タップで確定）
+      if (!down || !canUserPlay() || !settings.touchConfirm) return;
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10 && !down.dragging) return;
+      down.dragging = true;
+      const p = scene.pickPoint(e.clientX, e.clientY);
+      if (p >= 0 && S.game.board[p] === 0) {
+        S.pending = p;
+        scene.showGhost(p, S.rec.userColor);
+      }
+      return;
+    }
     if (!canUserPlay()) return scene.hideGhost();
     const p = scene.pickPoint(e.clientX, e.clientY);
     if (p >= 0 && S.game.board[p] === 0) scene.showGhost(p, S.rec.userColor);
@@ -263,7 +274,12 @@ function bindBoardInput() {
   cv.addEventListener('pointerup', (e) => {
     if (!down) return;
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    const dragging = down.dragging;
     down = null;
+    if (dragging) {
+      if (S.pending >= 0) toast('もう一度タップすると石を置きます', 1200);
+      return;
+    }
     if (moved > 14) return;
     onBoardTap(e);
   });
@@ -883,11 +899,15 @@ function layoutReserve() {
   const W = window.innerWidth;
   document.documentElement.style.setProperty('--menu-w', `${W - menu.left}px`);
   const H = window.innerHeight;
-  const R = { top: top.bottom + 2, bottom: H - bot.top + 2, right: W - menu.left + 4, left: 0 };
+  const compact = H <= 560; // スマホ横向き：プレートは左上にある
+  const R = compact
+    ? { top: 4, bottom: 4, right: W - menu.left + 4, left: Math.max(top.right, bot.right) + 6 }
+    : { top: top.bottom + 2, bottom: H - bot.top + 2, right: W - menu.left + 4, left: 0 };
+  scene.compact = compact;
   // 横に余裕があるときは、棋譜パネルと盤が重ならないよう左側も空ける
   const kifu = $('#kifu').getBoundingClientRect();
   const availH = H - R.top - R.bottom;
-  if (W - R.right - kifu.right - 8 >= availH * 1.18) R.left = kifu.right + 8;
+  if (!compact && W - R.right - kifu.right - 8 >= availH * 1.18) R.left = kifu.right + 8;
   scene.setReserve(R);
   document.documentElement.style.setProperty('--board-cx', `${(R.left + W - R.right) / 2}px`);
 }
