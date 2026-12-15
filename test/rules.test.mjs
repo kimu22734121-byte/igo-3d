@@ -90,12 +90,16 @@ await t('CPU: 囲碁の各レベルが合法手を返す', async () => {
   }
 });
 
-await t('CPU: 囲碁 アタリの石を取る（中級）', async () => {
+// 中級以上は時間で打ち切るモンテカルロ探索で、勝勢では取りを急がないことがあり結果が実行環境で変わるため、
+// 確実に「取る手」を選ぶかは初級（1手読みの評価）で確認する
+await t('CPU: 囲碁 アタリの石を取る（初級）', async () => {
   const g = new GoGame({ size: 9 });
   // 白1子(4,4)を黒が3方向から囲む → 黒が(4,5)で取るべき
   for (const [b,w] of [[[4,3],[4,4]],[[3,4],[0,8]],[[5,4],[8,0]]]) { g.play(P(9,...b)); g.play(P(9,...w)); }
-  const r = await chooseGoMove(g, 2);
-  assert.equal(r.move, P(9,4,5));
+  for (let i = 0; i < 5; i++) {
+    const r = await chooseGoMove(g, 1);
+    assert.equal(r.move, P(9,4,5));
+  }
 });
 
 await t('CPU: 五目並べ 四を止める / 五を作る', async () => {
